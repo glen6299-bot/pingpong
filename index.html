@@ -23,6 +23,7 @@
 :root{color-scheme:dark;--bg:#000;--ink:#fff;--dim:#8a8a8a;--line:#2a2a2a;--btn:#161616;--ball:#ff8a1f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}body{height:100dvh}
+.turned,.turned body{overflow:hidden;height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -52,7 +53,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .head{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;z-index:2}
 .sbox{position:absolute;inset:0;padding:clamp(56px,calc(13*var(--vh,1vh)),96px) 8px;container-type:size;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .games{position:absolute;bottom:12px;left:0;right:0;justify-content:center}
-.nm{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid #333;border-radius:10px;min-height:44px;padding:0 34px 0 14px;font-size:clamp(17px,2.4vw,28px);font-weight:700;color:var(--ink);max-width:100%;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(-45deg,transparent 50%,#888 50%);background-position:right 16px center,right 10px center;background-size:6px 6px;background-repeat:no-repeat}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:transparent;border:1px solid #333;border-radius:10px;min-height:44px;padding:0 34px 0 14px;font-size:clamp(17px,2.4vw,28px);font-weight:700;color:var(--ink);max-width:100%;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(-45deg,transparent 50%,#888 50%);background-position:right 16px center,right 10px center;background-size:6px 6px;background-repeat:no-repeat}
 .nm option{background:#111;color:#fff}
 .srv{flex:none;display:flex;align-items:center;gap:6px;visibility:hidden;font-weight:700;font-size:16px;color:var(--ball)}
 .srv.on{visibility:visible}
@@ -96,7 +97,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pt #info{order:-1}
 .pt .top .rotb{flex:none}
 .turned body{padding:0}
-.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}
+.turned,.turned body{overflow:hidden}
+.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:max(8px,env(safe-area-inset-right)) calc(max(8px,env(safe-area-inset-bottom)) + 14px) max(8px,env(safe-area-inset-left)) calc(max(8px,env(safe-area-inset-top)) + 14px)}
 .rotb{padding:0!important;width:44px;display:grid;place-items:center}
 .rotb svg{width:22px;height:22px}
 .turned .rotb{background:var(--ball);color:#000;border-color:var(--ball)}
@@ -137,6 +139,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .row{display:flex;gap:10px;margin-top:20px}
 .row button{flex:1;min-height:50px;border:0;border-radius:12px;font-weight:700;font-size:16px;background:#262626;color:#fff}
 .row .pri{background:#fff;color:#000}
+.seg{display:flex;gap:4px;background:#0a0a0a;border:1px solid #3a3a3a;border-radius:10px;padding:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#bbb;font-weight:700}
+.seg button.on{background:#fff;color:#000}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pick button{min-height:52px;border:1px solid #333;border-radius:12px;background:#1e1e1e;color:#fff;font-weight:700;font-size:17px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick button.cur{border-color:var(--ball);color:var(--ball)}
 .big{font:700 72px/1 "Barlow Condensed";margin:6px 0 12px}
 </style>
 <div class="ov" id="endOv"><div class="card">
@@ -152,13 +160,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div class="add"><input type="text" id="newName" maxlength="12" placeholder="이름 입력"><button id="addName">추가</button></div>
   <div class="roster" id="roster"></div>
   <div class="grid2">
-    <div><label for="tg">게임 점수</label>
-    <select id="tg"><option value="11">11점 (서브 2개씩)</option><option value="21">21점 (서브 5개씩)</option></select></div>
-    <div><label for="bo">경기 방식</label>
-    <select id="bo"><option value="1">단판</option><option value="3">3게임 (2선승)</option><option value="5">5게임 (3선승)</option><option value="7">7게임 (4선승)</option></select></div>
+    <div><span class="lbl">게임 점수</span>
+    <div class="seg" id="tg"><button data-v="11">11점</button><button data-v="21">21점</button></div></div>
+    <div><span class="lbl">경기 방식</span>
+    <div class="seg" id="bo"><button data-v="1">단판</button><button data-v="3">3판</button><button data-v="5">5판</button><button data-v="7">7판</button></div></div>
   </div>
   <label class="chk"><input type="checkbox" id="as"> 게임마다 자동 자리 바꾸기</label>
   <div class="row"><button id="newMatch">새 경기 시작</button><button class="pri" id="setClose">완료</button></div>
+</div></div>
+<div class="ov" id="pickOv"><div class="card">
+  <h2 id="pickT">선수 선택</h2>
+  <p>설정 → 선수 명단에서 이름을 추가할 수 있습니다</p>
+  <div class="pick" id="pickList"></div>
+  <div class="row"><button id="pickClose">닫기</button></div>
 </div></div>
 
 </div>
@@ -187,9 +201,8 @@ function status(p){
   return '';
 }
 function side(p,bump){
-  const opts=[...new Set([...S.roster,S.names[p]])].map(n=>`<option${n===S.names[p]?' selected':''}>${esc(n)}</option>`).join('');
   return `<div class="head"><span class="srv ${server()===p&&!S.done?'on':''}"><i>${serveLeft()}</i>서브</span>
-    <select class="nm" data-p="${p}" aria-label="선수 선택">${opts}</select></div>
+    <button class="nm" data-p="${p}" aria-label="선수 변경">${esc(S.names[p])}</button></div>
     <span class="tag">${S.done?'':status(p)}</span>
     <div class="sbox"><span class="score${bump===p?' bump':''}">${S.score[p]}</span></div>
     <span class="games">${Array.from({length:need()},(_,i)=>`<i class="${i<S.games[p]?'on':''}"></i>`).join('')}</span>`;
@@ -246,27 +259,41 @@ function hit(el,i){
 }
 [['sL',0],['sR',1]].forEach(([id,i])=>{
   const el=$(id);
-  el.addEventListener('pointerdown',e=>{if(e.target.closest('select'))return;e.preventDefault();hit(el,i)});
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.nm'))return;e.preventDefault();hit(el,i)});
   el.addEventListener('keydown',e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hit(el,i)}});
 });
 $('mL').addEventListener('click',()=>minus(order()[0]));
 $('mR').addEventListener('click',()=>minus(order()[1]));
-document.querySelector('.board').addEventListener('change',e=>{
-  if(!e.target.matches('.nm'))return;
-  const p=+e.target.dataset.p,v=e.target.value;
-  if(S.names[1-p]===v)S.names[1-p]=S.names[p];
-  S.names[p]=v;render();
+let pickP=0;
+document.querySelector('.board').addEventListener('click',e=>{
+  const b=e.target.closest('.nm');if(!b)return;
+  pickP=+b.dataset.p;
+  const list=[...new Set([...S.roster,S.names[pickP]])];
+  $('pickT').textContent=`${S.names[pickP]} → 선수 선택`;
+  $('pickList').innerHTML=list.map(n=>`<button class="${n===S.names[pickP]?'cur':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  $('pickOv').classList.add('show');
 });
+$('pickList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const v=b.dataset.n,p=pickP;
+  if(S.names[1-p]===v)S.names[1-p]=S.names[p];
+  S.names[p]=v;$('pickOv').classList.remove('show');render();
+});
+$('pickClose').addEventListener('click',()=>$('pickOv').classList.remove('show'));
+$('pickOv').addEventListener('click',e=>{if(e.target.id==='pickOv')$('pickOv').classList.remove('show')});
+const setSeg=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
+const getSeg=id=>+$(id).querySelector('button.on').dataset.v;
+['tg','bo'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSeg(id,+b.dataset.v)}));
 $('undo').addEventListener('click',undo);
 $('endUndo').addEventListener('click',undo);
 $('endNext').addEventListener('click',nextGame);
 $('swap').addEventListener('click',()=>{S.swapped=!S.swapped;render()});
 $('srvBtn').addEventListener('click',()=>{if(S.done)return;snap();S.first=1-S.first;S.matchFirst=(S.first+S.games[0]+S.games[1])%2;render()});
-$('setBtn').addEventListener('click',()=>{$('tg').value=S.target;$('bo').value=S.bestOf;$('as').checked=S.autoSwap;renderRoster();$('setOv').classList.add('show')});
+$('setBtn').addEventListener('click',()=>{setSeg('tg',S.target);setSeg('bo',S.bestOf);$('as').checked=S.autoSwap;renderRoster();$('setOv').classList.add('show')});
 $('addName').addEventListener('click',addName);
 $('newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addName()}});
 $('roster').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.roster.splice(+b.dataset.i,1);save();renderRoster()});
-const applySet=()=>{S.target=+$('tg').value;S.bestOf=+$('bo').value;S.autoSwap=$('as').checked};
+const applySet=()=>{S.target=getSeg('tg');S.bestOf=getSeg('bo');S.autoSwap=$('as').checked};
 $('setClose').addEventListener('click',()=>{applySet();$('setOv').classList.remove('show');render()});
 $('newMatch').addEventListener('click',()=>{applySet();fresh();$('setOv').classList.remove('show');render()});
 document.addEventListener('keydown',e=>{
@@ -275,15 +302,20 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')point(order()[1]);
   if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();
 });
+const probe=document.createElement('div');
+probe.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none';
+document.body.appendChild(probe);
 function layout(){
-  const t=!!S.rot,W=innerWidth,H=innerHeight,ew=t?H:W,eh=t?W:H,r=document.documentElement;
+  const pr=probe.getBoundingClientRect(),vv=window.visualViewport;
+  const W=Math.min(pr.width,innerWidth,vv?vv.width:1e9),H=Math.min(pr.height,innerHeight,vv?vv.height:1e9);
+  const t=!!S.rot,ew=t?H:W,eh=t?W:H,r=document.documentElement;
   r.classList.toggle('turned',t);r.classList.toggle('ls',ew>=eh);r.classList.toggle('pt',ew<eh);r.classList.toggle('short',eh<=500);r.style.setProperty('--vh',eh/100+'px');
   const a=document.querySelector('.app');
   if(t){a.style.width=H+'px';a.style.height=W+'px';a.style.transform=`translateX(${W}px) rotate(90deg)`}
   else{a.style.width=a.style.height=a.style.transform=''}
 }
 $('rotBtn').addEventListener('click',()=>{S.rot=!S.rot;save();layout()});
-addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
+addEventListener('resize',layout);if(window.visualViewport)visualViewport.addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
 layout();
 render();
 if(S.done) showEnd(gameWinner()>=0?gameWinner():(S.score[0]>S.score[1]?0:1));
