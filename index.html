@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="탁구 스코어">
+<title>탁구 스코어</title>
+<meta name="claude:search" content="A table tennis scoreboard for a tablet or phone, in landscape or portrait, with a button that turns the whole board 90 degrees. Huge white score numerals on a black screen, with tap a player's half to add a point, with minus buttons at the left and right edges; it tracks serve turns, deuce, games won and the match winner. Player names are picked from dropdowns filled with a saved list of names. Looks like a courtside LED score display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: courtside LED board, glanceable from across the room
+   IDEA: a black electronic scoreboard split by a net line
+   PICTURE: giant white numerals; orange ball marks the server
+   COLOUR/TYPE: black, white, ball orange; Barlow Condensed digits, Noto Sans KR
+   LAYOUT: landscape — [A buttons][A score | B score][B buttons], thin bars top and bottom */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--dim:#8a8a8a;--line:#2a2a2a;--btn:#161616;--ball:#ff8a1f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+.app{grid-template-rows:auto 1fr}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--dim)}
+#info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{flex:none;background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;color:var(--ink);font-weight:700;white-space:nowrap}
+.ib:disabled{opacity:.35}
+.board{display:grid;grid-template-columns:clamp(64px,9vw,120px) 1fr 1fr clamp(64px,9vw,120px);grid-template-areas:"ml sl sr mr";gap:8px;padding:0 12px 12px;min-height:0}
+#cL{grid-area:ml}#cR{grid-area:mr}#sL{grid-area:sl}#sR{grid-area:sr}
+.ctrl{display:grid;align-content:center;min-height:0}
+.minus{height:clamp(80px,calc(32*var(--vh,1vh)),200px);border:1px solid #333;border-radius:16px;background:var(--btn);font:700 clamp(26px,calc(5*var(--vh,1vh)),38px)/1 "Barlow Condensed",sans-serif;color:var(--dim)}
+.minus:active{background:#2b2b2b}
+.side{position:relative;min-height:0;overflow:hidden;border-radius:16px;cursor:pointer;transition:background .15s}
+.side.hit{background:#1c1c1c;transition:none}
+.side.serving{box-shadow:inset 0 0 0 3px var(--ball);background:radial-gradient(ellipse at 50% 0,rgba(255,138,31,.22),transparent 60%)}
+.side.serving.hit{background:#1c1c1c}
+.side.l::after{content:"";position:absolute;right:-5px;top:8%;bottom:8%;width:2px;background:#444}
+.side.l{overflow:visible}
+.head{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;z-index:2}
+.sbox{position:absolute;inset:0;padding:clamp(56px,calc(13*var(--vh,1vh)),96px) 8px;container-type:size;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.games{position:absolute;bottom:12px;left:0;right:0;justify-content:center}
+.nm{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid #333;border-radius:10px;min-height:44px;padding:0 34px 0 14px;font-size:clamp(17px,2.4vw,28px);font-weight:700;color:var(--ink);max-width:100%;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(-45deg,transparent 50%,#888 50%);background-position:right 16px center,right 10px center;background-size:6px 6px;background-repeat:no-repeat}
+.nm option{background:#111;color:#fff}
+.srv{flex:none;display:flex;align-items:center;gap:6px;visibility:hidden;font-weight:700;font-size:16px;color:var(--ball)}
+.srv.on{visibility:visible}
+.srv i{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe0c2,var(--ball) 55%,#c75c00);display:grid;place-items:center;font:700 20px/1 "Barlow Condensed";font-style:normal;color:#4a1e00;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,138,31,.7)}50%{box-shadow:0 0 0 10px rgba(255,138,31,0)}}
+.score{font:700 min(100cqh,80cqw,440px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.score.bump{animation:bump .25s}
+@keyframes bump{50%{transform:scale(1.06)}}
+.tag{position:absolute;top:clamp(54px,calc(12*var(--vh,1vh)),64px);left:0;right:0;text-align:center;font-size:16px;font-weight:700;color:var(--ball);pointer-events:none;z-index:2}
+.games{display:flex;gap:8px}
+.games i{width:16px;height:16px;border-radius:50%;border:2px solid #666}
+.games i.on{background:#fff;border-color:#fff}
+/* 레이아웃 클래스: html.ls(가로) / html.pt(세로) / html.short(높이 500 이하) — 회전 버튼 상태까지 반영해 JS가 지정 */
+.short .top{padding:4px 8px;font-size:13px}
+.short .ib{min-height:40px;padding:0 12px;font-size:14px}
+.short .nm{min-height:38px}
+.short .tag{font-size:14px;top:48px}
+.short .games i{width:12px;height:12px}
+.short .board{padding:0 6px 6px}
+.short .card{padding:16px}
+.short .card h2{font-size:22px}
+.short .big{font-size:48px;margin:2px 0 6px}
+.short .row{margin-top:12px}
+.short .row button{min-height:44px}
+.short .card label,.short .lbl{margin:8px 0 4px}
+.ls .board{padding-bottom:6px}
+.ls.short .top .ib{min-height:40px;padding:0 10px;font-size:14px}
+.ls.short #info{font-size:13px}
+.ls.short .sbox{padding:52px 6px 34px}
+.ls.short .tag{top:46px}
+.ls.short .games{bottom:8px}
+.pt .top{flex-wrap:wrap}
+.pt #info{flex-basis:100%;text-align:center}
+.pt .top .ib{flex:1 1 0;padding:0 4px;font-size:13px}
+.pt .board{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"sl sr" "ml mr";gap:10px}
+.pt .minus{height:64px}
+.pt .head{flex-direction:column;gap:6px}
+.pt .tag{top:auto;bottom:40px}
+.pt .sbox{padding:110px 4px 64px}
+.pt .nm{font-size:17px;padding:0 28px 0 10px}
+.pt #info{order:-1}
+.pt .top .rotb{flex:none}
+.turned body{padding:0}
+.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}
+.rotb{padding:0!important;width:44px;display:grid;place-items:center}
+.rotb svg{width:22px;height:22px}
+.turned .rotb{background:var(--ball);color:#000;border-color:var(--ball)}
+</style>
+<div class="app">
+  <div class="top">
+    <button class="ib rotb" id="rotBtn" aria-label="화면 90도 회전" title="화면 회전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+    <span id="info">11점 · 5게임 3선승</span>
+    <button class="ib" id="undo">되돌리기</button>
+    <button class="ib" id="swap">자리 바꾸기</button>
+    <button class="ib" id="srvBtn">서브 변경</button>
+    <button class="ib" id="setBtn">설정</button>
+  </div>
+  <div class="board">
+    <div class="ctrl" id="cL"><button class="minus" id="mL" aria-label="왼쪽 선수 감점">−1</button></div>
+    <div class="side l" id="sL" role="button" tabindex="0" aria-label="왼쪽 선수 득점"></div>
+    <div class="side r" id="sR" role="button" tabindex="0" aria-label="오른쪽 선수 득점"></div>
+    <div class="ctrl" id="cR"><button class="minus" id="mR" aria-label="오른쪽 선수 감점">−1</button></div>
+  </div>
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:10;padding:20px}
+.ov.show{display:grid}
+.card{background:#141414;border:1px solid #2e2e2e;color:#fff;border-radius:18px;padding:24px;width:min(560px,100%);max-height:100%;overflow:auto}
+.card h2{margin:0 0 6px;font-size:28px;line-height:1.1}
+.card p{margin:0 0 16px;color:#aaa}
+.card label,.lbl{display:block;font-size:14px;font-weight:700;margin:14px 0 6px;color:#bbb}
+.card input[type=text],.card select{width:100%;font-size:16px;min-height:44px;padding:0 12px;border:1px solid #3a3a3a;border-radius:10px;background:#0a0a0a;color:#fff}
+.add{display:flex;gap:8px}
+.add button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#000;font-weight:700}
+.roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:4px;background:#222;border-radius:22px;padding:0 4px 0 14px;min-height:44px}
+.chip button{border:0;background:transparent;color:#999;width:36px;height:36px;border-radius:50%;font-size:20px}
+.chip button:active{background:#333}
+.empty{color:#777;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.chk{display:flex!important;align-items:center;gap:10px;font-weight:500!important;color:#ddd!important}
+.chk input{width:22px;height:22px}
+.row{display:flex;gap:10px;margin-top:20px}
+.row button{flex:1;min-height:50px;border:0;border-radius:12px;font-weight:700;font-size:16px;background:#262626;color:#fff}
+.row .pri{background:#fff;color:#000}
+.big{font:700 72px/1 "Barlow Condensed";margin:6px 0 12px}
+</style>
+<div class="ov" id="endOv"><div class="card">
+  <h2 id="endT">게임 종료</h2>
+  <div class="big" id="endS">11 : 7</div>
+  <p id="endP"></p>
+  <div class="row"><button id="endUndo">점수 되돌리기</button><button class="pri" id="endNext">다음 게임</button></div>
+</div></div>
+
+<div class="ov" id="setOv"><div class="card">
+  <h2>설정</h2>
+  <span class="lbl">선수 명단</span>
+  <div class="add"><input type="text" id="newName" maxlength="12" placeholder="이름 입력"><button id="addName">추가</button></div>
+  <div class="roster" id="roster"></div>
+  <div class="grid2">
+    <div><label for="tg">게임 점수</label>
+    <select id="tg"><option value="11">11점 (서브 2개씩)</option><option value="21">21점 (서브 5개씩)</option></select></div>
+    <div><label for="bo">경기 방식</label>
+    <select id="bo"><option value="1">단판</option><option value="3">3게임 (2선승)</option><option value="5">5게임 (3선승)</option><option value="7">7게임 (4선승)</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="as"> 게임마다 자동 자리 바꾸기</label>
+  <div class="row"><button id="newMatch">새 경기 시작</button><button class="pri" id="setClose">완료</button></div>
+</div></div>
+
+</div>
+
+<script>
+{
+const KEY='pp-score-v1';
+const $=id=>document.getElementById(id);
+const def=()=>({names:['선수 A','선수 B'],roster:['선수 A','선수 B'],score:[0,0],games:[0,0],first:0,matchFirst:0,target:11,bestOf:5,swapped:false,autoSwap:true,done:false,matchDone:false});
+let S=def(),hist=[];
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.score){S=Object.assign(def(),j);if(!j.roster)S.roster=[...new Set(S.names)]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>200)hist.shift()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const need=()=>Math.floor(S.bestOf/2)+1;
+const per=()=>S.target===21?5:2;
+const deuce=()=>S.score[0]>=S.target-1&&S.score[1]>=S.target-1;
+const server=()=>{const t=S.score[0]+S.score[1];return deuce()?(S.first+t)%2:(Math.floor(t/per())%2===0?S.first:1-S.first)};
+const serveLeft=()=>deuce()?1:per()-((S.score[0]+S.score[1])%per());
+const order=()=>S.swapped?[1,0]:[0,1];
+function gameWinner(){const[a,b]=S.score;if(a>=S.target&&a-b>=2)return 0;if(b>=S.target&&b-a>=2)return 1;return -1}
+function status(p){
+  const o=1-p;
+  if(deuce()&&S.score[0]===S.score[1]) return '듀스';
+  if(S.score[p]>=S.target-1&&S.score[p]>S.score[o]) return S.games[p]+1>=need()?'매치 포인트':'게임 포인트';
+  return '';
+}
+function side(p,bump){
+  const opts=[...new Set([...S.roster,S.names[p]])].map(n=>`<option${n===S.names[p]?' selected':''}>${esc(n)}</option>`).join('');
+  return `<div class="head"><span class="srv ${server()===p&&!S.done?'on':''}"><i>${serveLeft()}</i>서브</span>
+    <select class="nm" data-p="${p}" aria-label="선수 선택">${opts}</select></div>
+    <span class="tag">${S.done?'':status(p)}</span>
+    <div class="sbox"><span class="score${bump===p?' bump':''}">${S.score[p]}</span></div>
+    <span class="games">${Array.from({length:need()},(_,i)=>`<i class="${i<S.games[p]?'on':''}"></i>`).join('')}</span>`;
+}
+function render(bump){
+  const[l,r]=order();
+  $('sL').innerHTML=side(l,bump);$('sR').innerHTML=side(r,bump);
+  const sv=S.done?-1:server();
+  $('sL').classList.toggle('serving',sv===l);$('sR').classList.toggle('serving',sv===r);
+  const gno=S.games[0]+S.games[1]+(S.done?0:1);
+  $('info').textContent=`${S.target}점 · ${S.bestOf===1?'단판':S.bestOf+'전 '+need()+'선승'} · ${S.matchDone?'종료':gno+'G'} · ${S.games[l]}:${S.games[r]}`;
+  save();
+}
+let last=0;
+function point(p){
+  if(S.done) return;
+  const now=Date.now();if(now-last<200) return;last=now;
+  snap();S.score[p]++;
+  const w=gameWinner();
+  if(w>=0){S.done=true;S.games[w]++;if(S.games[w]>=need())S.matchDone=true}
+  render(p);
+  if(w>=0) showEnd(w);
+}
+function minus(p){if(S.score[p]<=0||S.done)return;snap();S.score[p]--;render()}
+function showEnd(w){
+  $('endT').textContent=S.matchDone?`${S.names[w]} 승리!`:`${S.names[w]} 게임 승`;
+  $('endS').textContent=`${S.score[0]} : ${S.score[1]}`;
+  $('endP').textContent=`게임 스코어  ${S.names[0]} ${S.games[0]} - ${S.games[1]} ${S.names[1]}`;
+  $('endNext').textContent=S.matchDone?'새 경기':'다음 게임';
+  $('endOv').classList.add('show');
+}
+function undo(){
+  if(!hist.length) return;
+  S=JSON.parse(hist.pop());$('endOv').classList.remove('show');render();
+  if(S.done) showEnd(gameWinner());
+}
+function fresh(){const k=S;S=def();Object.assign(S,{rot:k.rot,names:k.names,roster:k.roster,target:k.target,bestOf:k.bestOf,autoSwap:k.autoSwap});hist=[]}
+function nextGame(){
+  if(S.matchDone) fresh();
+  else{snap();S.score=[0,0];S.done=false;S.first=(S.matchFirst+S.games[0]+S.games[1])%2;if(S.autoSwap)S.swapped=!S.swapped}
+  $('endOv').classList.remove('show');render();
+}
+function renderRoster(){
+  $('roster').innerHTML=S.roster.length?S.roster.map((n,i)=>`<span class="chip">${esc(n)}<button data-i="${i}" aria-label="${esc(n)} 삭제">×</button></span>`).join(''):'<span class="empty">등록된 이름이 없습니다</span>';
+}
+function addName(){
+  const v=$('newName').value.trim();
+  if(v&&!S.roster.includes(v)){S.roster.push(v);save()}
+  $('newName').value='';renderRoster();
+}
+function hit(el,i){
+  point(order()[i]);
+  el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),120);
+}
+[['sL',0],['sR',1]].forEach(([id,i])=>{
+  const el=$(id);
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('select'))return;e.preventDefault();hit(el,i)});
+  el.addEventListener('keydown',e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hit(el,i)}});
+});
+$('mL').addEventListener('click',()=>minus(order()[0]));
+$('mR').addEventListener('click',()=>minus(order()[1]));
+document.querySelector('.board').addEventListener('change',e=>{
+  if(!e.target.matches('.nm'))return;
+  const p=+e.target.dataset.p,v=e.target.value;
+  if(S.names[1-p]===v)S.names[1-p]=S.names[p];
+  S.names[p]=v;render();
+});
+$('undo').addEventListener('click',undo);
+$('endUndo').addEventListener('click',undo);
+$('endNext').addEventListener('click',nextGame);
+$('swap').addEventListener('click',()=>{S.swapped=!S.swapped;render()});
+$('srvBtn').addEventListener('click',()=>{if(S.done)return;snap();S.first=1-S.first;S.matchFirst=(S.first+S.games[0]+S.games[1])%2;render()});
+$('setBtn').addEventListener('click',()=>{$('tg').value=S.target;$('bo').value=S.bestOf;$('as').checked=S.autoSwap;renderRoster();$('setOv').classList.add('show')});
+$('addName').addEventListener('click',addName);
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addName()}});
+$('roster').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.roster.splice(+b.dataset.i,1);save();renderRoster()});
+const applySet=()=>{S.target=+$('tg').value;S.bestOf=+$('bo').value;S.autoSwap=$('as').checked};
+$('setClose').addEventListener('click',()=>{applySet();$('setOv').classList.remove('show');render()});
+$('newMatch').addEventListener('click',()=>{applySet();fresh();$('setOv').classList.remove('show');render()});
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('.ov.show')||e.target.matches('input,select'))return;
+  if(e.key==='ArrowLeft')point(order()[0]);
+  if(e.key==='ArrowRight')point(order()[1]);
+  if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();
+});
+function layout(){
+  const t=!!S.rot,W=innerWidth,H=innerHeight,ew=t?H:W,eh=t?W:H,r=document.documentElement;
+  r.classList.toggle('turned',t);r.classList.toggle('ls',ew>=eh);r.classList.toggle('pt',ew<eh);r.classList.toggle('short',eh<=500);r.style.setProperty('--vh',eh/100+'px');
+  const a=document.querySelector('.app');
+  if(t){a.style.width=H+'px';a.style.height=W+'px';a.style.transform=`translateX(${W}px) rotate(90deg)`}
+  else{a.style.width=a.style.height=a.style.transform=''}
+}
+$('rotBtn').addEventListener('click',()=>{S.rot=!S.rot;save();layout()});
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
+layout();
+render();
+if(S.done) showEnd(gameWinner()>=0?gameWinner():(S.score[0]>S.score[1]?0:1));
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
