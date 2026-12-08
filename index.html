@@ -87,7 +87,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ls.short .games{bottom:8px}
 .pt .top{flex-wrap:wrap}
 .pt #info{flex-basis:100%;text-align:center}
-.pt .top .ib{flex:1 1 0;padding:0 4px;font-size:13px}
+.pt .top .ib{flex:1 1 0;padding:0 3px;font-size:13px;white-space:normal;line-height:1.15;word-break:keep-all}
 .pt .board{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"sl sr" "ml mr";gap:10px}
 .pt .minus{height:64px}
 .pt .head{flex-direction:column;gap:6px}
@@ -107,6 +107,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <div class="top">
     <button class="ib rotb" id="rotBtn" aria-label="화면 90도 회전" title="화면 회전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
     <span id="info">11점 · 5게임 3선승</span>
+    <button class="ib" id="reset">리셋</button>
     <button class="ib" id="undo">되돌리기</button>
     <button class="ib" id="swap">자리 바꾸기</button>
     <button class="ib" id="srvBtn">서브 변경</button>
@@ -285,6 +286,12 @@ const setSeg=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.tog
 const getSeg=id=>+$(id).querySelector('button.on').dataset.v;
 ['tg','bo'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSeg(id,+b.dataset.v)}));
 $('undo').addEventListener('click',undo);
+$('reset').addEventListener('click',()=>{
+  if(S.score[0]+S.score[1]+S.games[0]+S.games[1]===0&&!S.done)return;
+  snap();
+  S.score=[0,0];S.games=[0,0];S.done=false;S.matchDone=false;S.first=S.matchFirst;
+  $('endOv').classList.remove('show');render();
+});
 $('endUndo').addEventListener('click',undo);
 $('endNext').addEventListener('click',nextGame);
 $('swap').addEventListener('click',()=>{S.swapped=!S.swapped;render()});
