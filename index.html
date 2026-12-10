@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="탁구 스코어">
 <title>탁구 스코어</title>
-<meta name="claude:search" content="A table tennis scoreboard for a tablet or phone, in landscape or portrait, with a button that turns the whole board 90 degrees. Huge white score numerals on a black screen, with tap a player's half to add a point, with minus buttons at the left and right edges; it tracks serve turns, deuce, games won and the match winner. Player names are picked from dropdowns filled with a saved list of names. Looks like a courtside LED score display.">
+<meta name="claude:search" content="A table tennis scoreboard for a tablet or phone, in landscape or portrait, with a button that turns the whole board 90 degrees. Huge white flip-chart score cards that flip over the top edge when tapped or swiped, with tap a player's half to add a point, with minus buttons at the left and right edges; it tracks serve turns, deuce, games won and the match winner. Player names are picked from dropdowns filled with a saved list of names. Looks like a courtside LED score display.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -35,23 +35,36 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <style>
 .app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
 .app{grid-template-rows:auto 1fr}
-.top{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--dim)}
+.top{position:relative;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--dim)}
 #info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{flex:none;background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;color:var(--ink);font-weight:700;white-space:nowrap}
 .ib:disabled{opacity:.35}
 .board{display:grid;grid-template-columns:clamp(64px,9vw,120px) 1fr 1fr clamp(64px,9vw,120px);grid-template-areas:"ml sl sr mr";gap:8px;padding:0 12px 12px;min-height:0}
 #cL{grid-area:ml}#cR{grid-area:mr}#sL{grid-area:sl}#sR{grid-area:sr}
-.ctrl{display:grid;align-content:center;min-height:0}
+.ctrl{display:grid;grid-template-rows:1fr auto 1fr;gap:10px;min-height:0}
+.ctrl .minus{grid-row:2}
+.sbtn{grid-row:1;align-self:end;height:clamp(70px,calc(26*var(--vh,1vh)),170px);border:1px solid #4a3418;border-radius:16px;background:#1d1408;color:var(--ball);font-weight:700;font-size:clamp(15px,calc(3.6*var(--vh,1vh)),20px);line-height:1.25}
+.sbtn:active{background:#3a260c}
 .minus{height:clamp(80px,calc(32*var(--vh,1vh)),200px);border:1px solid #333;border-radius:16px;background:var(--btn);font:700 clamp(26px,calc(5*var(--vh,1vh)),38px)/1 "Barlow Condensed",sans-serif;color:var(--dim)}
 .minus:active{background:#2b2b2b}
 .side{position:relative;min-height:0;overflow:hidden;border-radius:16px;cursor:pointer;transition:background .15s}
 .side.hit{background:#1c1c1c;transition:none}
-.side.serving{box-shadow:inset 0 0 0 3px var(--ball);background:radial-gradient(ellipse at 50% 0,rgba(255,138,31,.22),transparent 60%)}
+.side.serving{box-shadow:inset 0 0 0 4px var(--ball);background:radial-gradient(ellipse at 50% 0,rgba(255,138,31,.29),transparent 70%)}
 .side.serving.hit{background:#1c1c1c}
+.sv{position:absolute;top:12px;right:14px;z-index:3;display:flex;align-items:center;gap:7px;background:var(--ball);color:#000;font-weight:700;font-size:15px;line-height:1;padding:7px 11px;border-radius:999px;pointer-events:none}
+.sv b{display:flex;gap:4px}
+.sv i{width:8px;height:8px;border-radius:50%;border:1.5px solid #000}
+.sv i.on{background:#000}
+.short .sv{top:10px;right:10px;font-size:13px;padding:6px 9px}
+.pt .sv{top:10px;right:10px;font-size:13px;padding:6px 9px}
+.pt .head{top:46px}
+.pt .sbox{padding-top:130px}
+.pt .flip{--H:min(92cqh,140cqw);width:100%;font-size:min(calc(var(--H)*.8),104cqw)}
 .side.l::after{content:"";position:absolute;right:-5px;top:8%;bottom:8%;width:2px;background:#444}
 .side.l{overflow:visible}
+.side{overflow:visible}
 .head{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;z-index:2}
-.sbox{position:absolute;inset:0;padding:clamp(56px,calc(13*var(--vh,1vh)),96px) 8px;container-type:size;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sbox{z-index:1;position:absolute;inset:0;overflow:hidden;border-radius:16px;padding:clamp(56px,calc(13*var(--vh,1vh)),96px) 8px;container-type:size;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .games{position:absolute;bottom:12px;left:0;right:0;justify-content:center}
 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:transparent;border:1px solid #333;border-radius:10px;min-height:44px;padding:0 34px 0 14px;font-size:clamp(17px,2.4vw,28px);font-weight:700;color:var(--ink);max-width:100%;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(-45deg,transparent 50%,#888 50%);background-position:right 16px center,right 10px center;background-size:6px 6px;background-repeat:no-repeat}
 .nm option{background:#111;color:#fff}
@@ -59,6 +72,25 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .srv.on{visibility:visible}
 .srv i{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe0c2,var(--ball) 55%,#c75c00);display:grid;place-items:center;font:700 20px/1 "Barlow Condensed";font-style:normal;color:#4a1e00;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,138,31,.7)}50%{box-shadow:0 0 0 10px rgba(255,138,31,0)}}
+.side{touch-action:none}
+.flip{--H:min(100cqh,110cqw,460px);position:relative;width:calc(var(--H)*.86);height:var(--H);perspective:calc(var(--H)*3.2);perspective-origin:50% 0;font:700 calc(var(--H)*.8)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.flip .card{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.flip .fr,.flip .bk{position:absolute;inset:0;border-radius:calc(var(--H)*.05);backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #2c2c2c}
+.flip .fr{display:grid;place-items:center;background:linear-gradient(#202020,#151515)}
+.flip .bk{transform:rotateX(180deg);background:linear-gradient(#141414,#0e0e0e)}
+.flip .fr::after,.flip .bk::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:var(--sh,0);pointer-events:none}
+.flip .card.over .fr,.flip .card:not(.over) .bk{visibility:hidden}
+.flip .card.mv .fr{box-shadow:0 calc(var(--H)*.04) calc(var(--H)*.1) rgba(0,0,0,.75)}
+.flip .bend{position:absolute;left:0;right:0;top:0;height:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;z-index:3}
+.flip .sp{position:absolute;left:0;right:0;top:0;height:calc(var(--H)/var(--n) + 1px);transform-origin:50% 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.flip .sp .sp{top:calc(var(--H)/var(--n))}
+.flip .sf,.flip .sb{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
+.flip .sc{position:absolute;left:0;right:0;height:var(--H);top:calc(var(--H)/var(--n)*var(--i)*-1);display:grid;place-items:center;background:linear-gradient(#202020,#151515)}
+.flip .sb{transform:rotateX(180deg);background:#111}
+.flip .sp.a>.sf,.flip .sp.a>.sb{border-radius:calc(var(--H)*.05) calc(var(--H)*.05) 0 0;box-shadow:inset 0 1px #2c2c2c,inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
+.flip .sp.z>.sf,.flip .sp.z>.sb{border-radius:0 0 calc(var(--H)*.05) calc(var(--H)*.05);box-shadow:inset 0 -1px #2c2c2c,inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
+.flip .sf::after,.flip .sb::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+.flip span.d2{font-size:.74em;letter-spacing:-.02em}
 .score{font:700 min(100cqh,80cqw,440px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .score.bump{animation:bump .25s}
 @keyframes bump{50%{transform:scale(1.06)}}
@@ -82,7 +114,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ls .board{padding-bottom:6px}
 .ls.short .top .ib{min-height:40px;padding:0 10px;font-size:14px}
 .ls.short #info{font-size:13px}
-.ls.short .sbox{padding:52px 6px 34px}
+.ls.short .sbox{padding:68px 6px 30px}
 .ls.short .tag{top:46px}
 .ls.short .games{bottom:8px}
 .pt .top{flex-wrap:wrap}
@@ -90,6 +122,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pt .top .ib{flex:1 1 0;padding:0 3px;font-size:13px;white-space:normal;line-height:1.15;word-break:keep-all}
 .pt .board{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"sl sr" "ml mr";gap:10px}
 .pt .minus{height:64px}
+.pt .ctrl{display:flex;gap:8px}.pt .ctrl>*{flex:1}
+.pt .sbtn{height:64px;align-self:auto}
 .pt .head{flex-direction:column;gap:6px}
 .pt .tag{top:auto;bottom:40px}
 .pt .sbox{padding:110px 4px 64px}
@@ -110,14 +144,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <button class="ib" id="reset">리셋</button>
     <button class="ib" id="undo">되돌리기</button>
     <button class="ib" id="swap">자리 바꾸기</button>
-    <button class="ib" id="srvBtn">서브 변경</button>
     <button class="ib" id="setBtn">설정</button>
   </div>
   <div class="board">
     <div class="ctrl" id="cL"><button class="minus" id="mL" aria-label="왼쪽 선수 감점">−1</button></div>
     <div class="side l" id="sL" role="button" tabindex="0" aria-label="왼쪽 선수 득점"></div>
     <div class="side r" id="sR" role="button" tabindex="0" aria-label="오른쪽 선수 득점"></div>
-    <div class="ctrl" id="cR"><button class="minus" id="mR" aria-label="오른쪽 선수 감점">−1</button></div>
+    <div class="ctrl" id="cR"><button class="sbtn" id="srvBtn" aria-label="서브 변경">서브<br>변경</button><button class="minus" id="mR" aria-label="오른쪽 선수 감점">−1</button></div>
   </div>
 <style>
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:10;padding:20px}
@@ -201,27 +234,51 @@ function status(p){
   if(S.score[p]>=S.target-1&&S.score[p]>S.score[o]) return S.games[p]+1>=need()?'매치 포인트':'게임 포인트';
   return '';
 }
+const num=v=>`<span${v>=10?' class="d2"':''}>${v}</span>`;
+const card=v=>`<div class="card"><div class="fr">${num(v)}</div><div class="bk"></div></div>`;
 function side(p,bump){
-  return `<div class="head"><span class="srv ${server()===p&&!S.done?'on':''}"><i>${serveLeft()}</i>서브</span>
-    <button class="nm" data-p="${p}" aria-label="선수 변경">${esc(S.names[p])}</button></div>
+  const sv=svHtml(p);
+  return `${sv}<div class="head">    <button class="nm" data-p="${p}" aria-label="선수 변경">${esc(S.names[p])}</button></div>
     <span class="tag">${S.done?'':status(p)}</span>
-    <div class="sbox"><span class="score${bump===p?' bump':''}">${S.score[p]}</span></div>
+    <div class="sbox"><div class="flip">${card(S.score[p])}</div></div>
     <span class="games">${Array.from({length:need()},(_,i)=>`<i class="${i<S.games[p]?'on':''}"></i>`).join('')}</span>`;
 }
 function render(bump){
+  finishAll();
   const[l,r]=order();
+  $('sL').dataset.p=l;$('sR').dataset.p=r;
   $('sL').innerHTML=side(l,bump);$('sR').innerHTML=side(r,bump);
-  const sv=S.done?-1:server();
+  const sv=badge().owner;
   $('sL').classList.toggle('serving',sv===l);$('sR').classList.toggle('serving',sv===r);
   const gno=S.games[0]+S.games[1]+(S.done?0:1);
   $('info').textContent=`${S.target}점 · ${S.bestOf===1?'단판':S.bestOf+'전 '+need()+'선승'} · ${S.matchDone?'종료':gno+'G'} · ${S.games[l]}:${S.games[r]}`;
   save();
 }
 let last=0;
-function point(p){
+/* 서브 배지: ○○ → ●○ → ●● 를 잠깐 보여준 뒤 상대에게 넘어감 */
+let flash=null,flashT=0;
+function badge(){
+  if(flash&&flash.t===S.score[0]+S.score[1]&&!S.done)return{owner:flash.p,n:flash.n,filled:flash.n};
+  if(S.done)return{owner:-1,n:0,filled:0};
+  const n=deuce()?1:per();return{owner:server(),n,filled:n-serveLeft()};
+}
+function svHtml(p){
+  const B=badge();
+  return B.owner===p?`<span class="sv">서브<b>${Array.from({length:B.n},(_,i)=>`<i class="${i<B.filled?'on':''}"></i>`).join('')}</b></span>`:'';
+}
+function paintServe(){
+  const o=badge().owner;
+  [$('sL'),$('sR')].forEach(el=>{
+    const p=+el.dataset.p;el.querySelector('.sv')?.remove();
+    el.insertAdjacentHTML('afterbegin',svHtml(p));el.classList.toggle('serving',o===p);
+  });
+}
+function point(p,force){
   if(S.done) return;
-  const now=Date.now();if(now-last<200) return;last=now;
+  const now=Date.now();if(!force&&now-last<200) return;last=now;
+  const ps=server(),pn=deuce()?1:per();
   snap();S.score[p]++;
+  if(server()!==ps){flash={p:ps,n:pn,t:S.score[0]+S.score[1]};clearTimeout(flashT);flashT=setTimeout(()=>{flash=null;paintServe()},250)}else flash=null;
   const w=gameWinner();
   if(w>=0){S.done=true;S.games[w]++;if(S.games[w]>=need())S.matchDone=true}
   render(p);
@@ -254,17 +311,110 @@ function addName(){
   if(v&&!S.roster.includes(v)){S.roster.push(v);save()}
   $('newName').value='';renderRoster();
 }
-function hit(el,i){
-  point(order()[i]);
-  el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),120);
+/* ---- 카드 슬라이드: 탭 = +1, 아래로 스와이프 = +1(새 카드가 위에서 내려옴), 위로 스와이프 = -1(아래에서 올라옴) ---- */
+/* 넘김식 점수판: 카드가 위쪽 고리를 축으로 통째로 넘어옴
+   +1: 새 카드가 뒤에서 고리 위로 넘어와 앞으로 떨어짐(180°→0°)
+   -1: 맨 앞 카드가 고리 위로 들려 뒤로 넘어가고 이전 카드가 드러남(0°→180°)
+   pr(0~1)은 카드 아래 끝의 세로 위치가 손가락을 따라가도록 cos로 변환 */
+/* 휘어지는 카드: 가로띠 N장을 경첩처럼 이어 붙여 곡선으로 넘김. 끝단은 살짝 뒤처졌다가 마지막에 닫히듯 내려앉음 */
+const NS=12,BEND=55;
+function bent(v){
+  let inner='';
+  for(let i=NS-1;i>=0;i--)inner=`<div class="sp${i===0?' a':''}${i===NS-1?' z':''}" style="--i:${i}"><div class="sf"><div class="sc">${num(v)}</div></div><div class="sb"></div>${inner}</div>`;
+  return `<div class="bend" style="--n:${NS}">${inner}</div>`;
 }
-[['sL',0],['sR',1]].forEach(([id,i])=>{
-  const el=$(id);
-  el.addEventListener('pointerdown',e=>{if(e.target.closest('.nm'))return;e.preventDefault();hit(el,i)});
-  el.addEventListener('keydown',e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hit(el,i)}});
+function setupFlip(el,dir){
+  const f=el.querySelector('.flip'),p=+el.dataset.p,v=S.score[p],nv=v+dir;
+  const cur=f.querySelector('.card');
+  const t=document.createElement('div');t.innerHTML=bent(dir>0?nv:v);const mv=t.firstChild;
+  if(dir<0)cur.querySelector('.fr').innerHTML=num(nv);
+  f.appendChild(mv);
+  const H=f.offsetHeight||200;
+  const st={f,cur,mv,sps:[...mv.querySelectorAll('.sp')],dir,p,v,pr:0,H,D:2*H};
+  setP(st,0);return st;
+}
+function setP(st,pr){
+  st.pr=pr;
+  const q=st.dir>0?1-pr:pr;                       // 0=앞에 매달림, 1=위로 넘어감
+  const a=Math.acos(1-2*q)*180/Math.PI;
+  const s=1,N=st.sps.length,b=BEND*Math.sin(a*Math.PI/180);
+  let prev=0;
+  st.sps.forEach((sp,i)=>{
+    const phi=Math.min(180,Math.max(0,a+s*b*Math.pow(i/(N-1),1.6)));
+    sp.style.transform=`rotateX(${(phi-prev).toFixed(2)}deg)`;prev=phi;
+    sp.style.setProperty('--sh',(.55*(1-Math.abs(Math.cos(phi*Math.PI/180)))).toFixed(3));
+  });
+}
+function teardown(st){st.mv.remove();st.cur.querySelector('.fr').innerHTML=num(st.v)}
+const commit=st=>st.dir>0?point(st.p,true):minus(st.p);
+const anims={};
+function finishAll(){Object.values(anims).forEach(a=>a.finish())}
+const ease={inq:k=>k*k,inout:k=>k<.5?2*k*k:1-2*(1-k)*(1-k),out:k=>1-(1-k)**3};
+function run(id,st,to,dur,fn,onEnd){
+  const from=st.pr,t0=performance.now();
+  const a={done:false,raf:0,finish(){if(a.done)return;a.done=true;cancelAnimationFrame(a.raf);delete anims[id];setP(st,to);onEnd()}};
+  anims[id]=a;
+  const step=now=>{if(a.done)return;const k=Math.min(1,(now-t0)/dur);setP(st,from+(to-from)*fn(k));if(k<1)a.raf=requestAnimationFrame(step);else a.finish()};
+  a.raf=requestAnimationFrame(step);
+}
+function canFlip(p,dir){return !S.done&&(dir>0||S.score[p]>0)}
+function tapFlip(el,dir){
+  finishAll();
+  const p=+el.dataset.p;
+  if(!canFlip(p,dir))return;
+  const st=setupFlip(el,dir);
+  run(el.id,st,1,dir>0?340:300,dir>0?ease.inq:ease.out,()=>commit(st));
+}
+let drag=null;
+// 회전 모드(시계 방향 90°)에서는 화면의 왼쪽이 점수판의 '아래' 방향
+const ay=e=>S.rot?-e.clientX:e.clientY;
+[$('sL'),$('sR')].forEach(el=>{
+  el.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.nm'))return;
+    e.preventDefault();finishAll();
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    drag={el,y0:ay(e),x0:e.clientX,yy0:e.clientY,moved:false,far:false,st:null,hist:[[e.timeStamp,ay(e)]]};
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag||drag.el!==el)return;
+    const dy=ay(e)-drag.y0;
+    drag.hist.push([e.timeStamp,ay(e)]);
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.yy0)>10)drag.far=true;
+    drag.hist=drag.hist.filter(x=>x[0]>e.timeStamp-100);
+    if(!drag.moved){if(Math.abs(dy)<10)return;drag.moved=true}
+    const dir=dy>0?1:-1;
+    if(!drag.st||drag.st.dir!==dir||!drag.st.f.isConnected){
+      if(drag.st&&drag.st.f.isConnected)teardown(drag.st);
+      drag.st=setupFlip(el,dir);
+      drag.st.limit=canFlip(+el.dataset.p,dir)?1:.12;
+    }
+    setP(drag.st,Math.min(Math.abs(dy)/drag.st.D,drag.st.limit));
+  });
+  const up=e=>{
+    if(!drag||drag.el!==el)return;
+    const d=drag;drag=null;
+    if(!d.moved){
+      if(e.type!=='pointerup'||d.far)return;
+      el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),120);
+      tapFlip(el,1);return;
+    }
+    const st=d.st;if(!st||!st.f.isConnected)return;
+    const h=d.hist,a=h[0],b=h[h.length-1];
+    const vd=((b[1]-a[1])/Math.max(16,b[0]-a[0]))*st.dir;
+    if(st.limit===1&&(st.pr>.3||vd>.3)){
+      // 남은 거리를 손가락 속도 그대로 이어서 이동 (ease-out 시작 기울기 3 → ×3)
+      const rem=(1-st.pr)*st.D;
+      run(el.id,st,1,Math.max(60,Math.min(320,3*rem/Math.max(vd,.6))),ease.out,()=>commit(st));
+    }else{
+      const back=st.pr*st.D,v=Math.max(-vd,.6);
+      run(el.id,st,0,Math.max(90,Math.min(260,3*back/v)),ease.out,()=>teardown(st));
+    }
+  };
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('keydown',e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapFlip(el,1)}});
 });
-$('mL').addEventListener('click',()=>minus(order()[0]));
-$('mR').addEventListener('click',()=>minus(order()[1]));
+$('mL').addEventListener('click',()=>tapFlip($('sL'),-1));
+$('mR').addEventListener('click',()=>tapFlip($('sR'),-1));
 let pickP=0;
 document.querySelector('.board').addEventListener('click',e=>{
   const b=e.target.closest('.nm');if(!b)return;
@@ -305,8 +455,8 @@ $('setClose').addEventListener('click',()=>{applySet();$('setOv').classList.remo
 $('newMatch').addEventListener('click',()=>{applySet();fresh();$('setOv').classList.remove('show');render()});
 document.addEventListener('keydown',e=>{
   if(document.querySelector('.ov.show')||e.target.matches('input,select'))return;
-  if(e.key==='ArrowLeft')point(order()[0]);
-  if(e.key==='ArrowRight')point(order()[1]);
+  if(e.key==='ArrowLeft')tapFlip($('sL'),1);
+  if(e.key==='ArrowRight')tapFlip($('sR'),1);
   if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();
 });
 const probe=document.createElement('div');
