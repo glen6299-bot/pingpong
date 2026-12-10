@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="탁구 스코어">
 <title>탁구 스코어</title>
-<meta name="claude:search" content="A table tennis scoreboard for a tablet or phone, in landscape or portrait, with a button that turns the whole board 90 degrees. Huge white flip-chart score cards that flip over the top edge when tapped or swiped, with tap a player's half to add a point, with minus buttons at the left and right edges; it tracks serve turns, deuce, games won and the match winner. Player names are picked from dropdowns filled with a saved list of names. Looks like a courtside LED score display.">
+<meta name="claude:search" content="A table tennis scoreboard for a tablet or phone, in landscape or portrait, with a button that turns the whole board 90 degrees. Huge white flip-chart score cards that flip over the top edge when tapped or swiped, with tap a player's half to add a point, swipe up on a card to take a point back, with a serve-change button at the right edge; it tracks serve turns, deuce, games won and the match winner. Player names are picked from dropdowns filled with a saved list of names. Looks like a courtside LED score display.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -39,11 +39,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{flex:none;background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;color:var(--ink);font-weight:700;white-space:nowrap}
 .ib:disabled{opacity:.35}
-.board{display:grid;grid-template-columns:clamp(64px,9vw,120px) 1fr 1fr clamp(64px,9vw,120px);grid-template-areas:"ml sl sr mr";gap:8px;padding:0 12px 12px;min-height:0}
-#cL{grid-area:ml}#cR{grid-area:mr}#sL{grid-area:sl}#sR{grid-area:sr}
+.board{display:grid;grid-template-columns:1fr 1fr clamp(64px,9vw,120px);grid-template-areas:"sl sr mr";gap:8px;padding:0 12px 12px;min-height:0}
+#cR{grid-area:mr}#sL{grid-area:sl}#sR{grid-area:sr}
 .ctrl{display:grid;grid-template-rows:1fr auto 1fr;gap:10px;min-height:0}
 .ctrl .minus{grid-row:2}
-.sbtn{grid-row:1;align-self:end;height:clamp(70px,calc(26*var(--vh,1vh)),170px);border:1px solid #4a3418;border-radius:16px;background:#1d1408;color:var(--ball);font-weight:700;font-size:clamp(15px,calc(3.6*var(--vh,1vh)),20px);line-height:1.25}
+.sbtn{grid-row:2;height:clamp(80px,calc(32*var(--vh,1vh)),200px);border:1px solid #4a3418;border-radius:16px;background:#1d1408;color:var(--ball);font-weight:700;font-size:clamp(15px,calc(3.6*var(--vh,1vh)),20px);line-height:1.25}
 .sbtn:active{background:#3a260c}
 .minus{height:clamp(80px,calc(32*var(--vh,1vh)),200px);border:1px solid #333;border-radius:16px;background:var(--btn);font:700 clamp(26px,calc(5*var(--vh,1vh)),38px)/1 "Barlow Condensed",sans-serif;color:var(--dim)}
 .minus:active{background:#2b2b2b}
@@ -73,7 +73,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .srv i{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe0c2,var(--ball) 55%,#c75c00);display:grid;place-items:center;font:700 20px/1 "Barlow Condensed";font-style:normal;color:#4a1e00;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,138,31,.7)}50%{box-shadow:0 0 0 10px rgba(255,138,31,0)}}
 .side{touch-action:none}
-.flip{--H:min(100cqh,110cqw,460px);position:relative;width:calc(var(--H)*.86);height:var(--H);perspective:calc(var(--H)*3.2);perspective-origin:50% 0;font:700 calc(var(--H)*.8)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.flip{--H:min(100cqh,110cqw,460px);position:relative;width:calc(var(--H)*.9);height:var(--H);perspective:calc(var(--H)*3.2);perspective-origin:50% 0;font:700 calc(var(--H)*.8)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .flip .card{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
 .flip .fr,.flip .bk{position:absolute;inset:0;border-radius:calc(var(--H)*.05);backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #2c2c2c}
 .flip .fr{display:grid;place-items:center;background:linear-gradient(#202020,#151515)}
@@ -87,7 +87,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .flip .sf,.flip .sb{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
 .flip .sc{position:absolute;left:0;right:0;height:var(--H);top:calc(var(--H)/var(--n)*var(--i)*-1);display:grid;place-items:center;background:linear-gradient(#202020,#151515)}
 .flip .sb{transform:rotateX(180deg);background:#111}
-.flip .sp.a>.sf,.flip .sp.a>.sb{border-radius:calc(var(--H)*.05) calc(var(--H)*.05) 0 0;box-shadow:inset 0 1px #2c2c2c,inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
+.flip .sp.a>.sf{border-radius:calc(var(--H)*.05) calc(var(--H)*.05) 0 0;box-shadow:inset 0 1px #2c2c2c,inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
+.flip .sp.a>.sb{border-radius:0}  /* 뒷면은 경첩 쪽 모서리를 각지게: 둥근 모서리가 경첩 위에서 따로 떨어진 띠처럼 보이던 현상 방지 */
 .flip .sp.z>.sf,.flip .sp.z>.sb{border-radius:0 0 calc(var(--H)*.05) calc(var(--H)*.05);box-shadow:inset 0 -1px #2c2c2c,inset 1px 0 #2c2c2c,inset -1px 0 #2c2c2c}
 .flip .sf::after,.flip .sb::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
 .flip span.d2{font-size:.74em;letter-spacing:-.02em}
@@ -114,16 +115,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ls .board{padding-bottom:6px}
 .ls.short .top .ib{min-height:40px;padding:0 10px;font-size:14px}
 .ls.short #info{font-size:13px}
-.ls.short .sbox{padding:68px 6px 30px}
-.ls.short .tag{top:46px}
+.ls.short .sbox{padding:52px 4px 24px}
+.ls.short .tag{top:14px;left:12px;right:auto;text-align:left;font-size:13px}
 .ls.short .games{bottom:8px}
 .pt .top{flex-wrap:wrap}
 .pt #info{flex-basis:100%;text-align:center}
 .pt .top .ib{flex:1 1 0;padding:0 3px;font-size:13px;white-space:normal;line-height:1.15;word-break:keep-all}
-.pt .board{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"sl sr" "ml mr";gap:10px}
+.pt .board{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"sl sr" "mr mr";gap:10px}
 .pt .minus{height:64px}
 .pt .ctrl{display:flex;gap:8px}.pt .ctrl>*{flex:1}
 .pt .sbtn{height:64px;align-self:auto}
+.pt .sbtn br{display:none}
 .pt .head{flex-direction:column;gap:6px}
 .pt .tag{top:auto;bottom:40px}
 .pt .sbox{padding:110px 4px 64px}
@@ -132,7 +134,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pt .top .rotb{flex:none}
 .turned body{padding:0}
 .turned,.turned body{overflow:hidden}
-.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:max(8px,env(safe-area-inset-right)) calc(max(8px,env(safe-area-inset-bottom)) + 14px) max(8px,env(safe-area-inset-left)) calc(max(8px,env(safe-area-inset-top)) + 14px)}
+.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:max(6px,env(safe-area-inset-right)) max(8px,calc(env(safe-area-inset-bottom) - 6px)) max(6px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top))}
 .rotb{padding:0!important;width:44px;display:grid;place-items:center}
 .rotb svg{width:22px;height:22px}
 .turned .rotb{background:var(--ball);color:#000;border-color:var(--ball)}
@@ -147,10 +149,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <button class="ib" id="setBtn">설정</button>
   </div>
   <div class="board">
-    <div class="ctrl" id="cL"><button class="minus" id="mL" aria-label="왼쪽 선수 감점">−1</button></div>
     <div class="side l" id="sL" role="button" tabindex="0" aria-label="왼쪽 선수 득점"></div>
     <div class="side r" id="sR" role="button" tabindex="0" aria-label="오른쪽 선수 득점"></div>
-    <div class="ctrl" id="cR"><button class="sbtn" id="srvBtn" aria-label="서브 변경">서브<br>변경</button><button class="minus" id="mR" aria-label="오른쪽 선수 감점">−1</button></div>
+    <div class="ctrl" id="cR"><button class="sbtn" id="srvBtn" aria-label="서브 변경">서브<br>변경</button></div>
   </div>
 <style>
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:10;padding:20px}
@@ -343,6 +344,7 @@ function setP(st,pr){
     const phi=Math.min(180,Math.max(0,a+s*b*Math.pow(i/(N-1),1.6)));
     sp.style.transform=`rotateX(${(phi-prev).toFixed(2)}deg)`;prev=phi;
     sp.style.setProperty('--sh',(.55*(1-Math.abs(Math.cos(phi*Math.PI/180)))).toFixed(3));
+    sp.style.visibility=phi>=176?'hidden':'visible';   // 경첩 위로 넘어간 부분은 보이고, 완전히 넘어가 뒤로 붙으면 숨김
   });
 }
 function teardown(st){st.mv.remove();st.cur.querySelector('.fr').innerHTML=num(st.v)}
@@ -413,8 +415,7 @@ const ay=e=>S.rot?-e.clientX:e.clientY;
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('keydown',e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapFlip(el,1)}});
 });
-$('mL').addEventListener('click',()=>tapFlip($('sL'),-1));
-$('mR').addEventListener('click',()=>tapFlip($('sR'),-1));
+
 let pickP=0;
 document.querySelector('.board').addEventListener('click',e=>{
   const b=e.target.closest('.nm');if(!b)return;
@@ -464,7 +465,15 @@ probe.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:non
 document.body.appendChild(probe);
 function layout(){
   const pr=probe.getBoundingClientRect(),vv=window.visualViewport;
-  const W=Math.min(pr.width,innerWidth,vv?vv.width:1e9),H=Math.min(pr.height,innerHeight,vv?vv.height:1e9);
+  let W=Math.min(pr.width,innerWidth,vv?vv.width:1e9),H=Math.min(pr.height,innerHeight,vv?vv.height:1e9);
+  // 홈 화면 앱(standalone)에서 iOS가 화면 높이를 상태바 높이만큼 짧게 주는 문제 보정 → 실제 화면 크기 사용
+  const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(sa&&screen.width&&screen.height){
+    const lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height),port=W<H;
+    const fw=port?lo:hi,fh=port?hi:lo;
+    if(Math.abs(fw-W)<=120)W=fw;if(Math.abs(fh-H)<=120)H=fh;
+    document.documentElement.style.height=document.body.style.height=H+'px';
+  }
   const t=!!S.rot,ew=t?H:W,eh=t?W:H,r=document.documentElement;
   r.classList.toggle('turned',t);r.classList.toggle('ls',ew>=eh);r.classList.toggle('pt',ew<eh);r.classList.toggle('short',eh<=500);r.style.setProperty('--vh',eh/100+'px');
   const a=document.querySelector('.app');
