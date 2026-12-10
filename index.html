@@ -140,7 +140,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pt .top .rotb{flex:none}
 .turned body{padding:0}
 .turned,.turned body{overflow:hidden}
-.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:max(6px,env(safe-area-inset-right)) max(8px,calc(env(safe-area-inset-bottom) - 6px)) max(6px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top))}
+.turned .app{position:fixed;top:0;left:0;transform-origin:0 0;padding:max(6px,env(safe-area-inset-right)) max(8px,calc(env(safe-area-inset-bottom) - 6px)) max(6px,env(safe-area-inset-left)) max(0px,calc(env(safe-area-inset-top) - 47px))}  /* 회전 모드: 화면 전체를 왼쪽(점수판 기준)으로 47px(=70px×2/3) 이동 */
 .rotb{padding:0!important;width:44px;display:grid;place-items:center}
 .rotb svg{width:22px;height:22px}
 .turned .rotb{background:var(--ball);color:#000;border-color:var(--ball)}
