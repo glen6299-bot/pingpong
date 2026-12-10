@@ -39,7 +39,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{flex:none;background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;color:var(--ink);font-weight:700;white-space:nowrap}
 .ib:disabled{opacity:.35}
-.board{display:grid;grid-template-columns:clamp(64px,9vw,120px) 1fr 1fr clamp(64px,9vw,120px);grid-template-areas:". sl sr mr";gap:8px 0;padding:0 12px 12px;min-height:0}
+.app{--sp:clamp(64px,9vw,120px);--bp:12px}
+.short .app,.short.app{--bp:6px}
+.board{display:grid;grid-template-columns:var(--sp) 1fr 1fr var(--sp);grid-template-areas:". sl sr mr";gap:8px 0;padding:0 12px 12px;min-height:0}
 #cR{grid-area:mr;margin-left:8px}#sL{grid-area:sl;margin-left:8px}#sR{grid-area:sr}
 .ctrl{display:grid;grid-template-rows:1fr auto 1fr;gap:10px;min-height:0}
 .ctrl .minus{grid-row:2}
@@ -115,6 +117,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .short .row button{min-height:44px}
 .short .card label,.short .lbl{margin:8px 0 4px}
 .ls .board{padding-bottom:6px}
+.ls .top{padding-left:calc(var(--bp) + var(--sp) + 8px)}  /* 회전 버튼 왼쪽 끝 = 왼쪽 선수 패널(서브 테두리) 왼쪽 끝 */
 .ls.short .top .ib{min-height:40px;padding:0 10px;font-size:14px}
 .ls.short #info{font-size:13px}
 .ls.short .sbox{padding:52px 4px 24px}
