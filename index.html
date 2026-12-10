@@ -39,12 +39,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{flex:none;background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;color:var(--ink);font-weight:700;white-space:nowrap}
 .ib:disabled{opacity:.35}
-.board{display:grid;grid-template-columns:1fr 1fr clamp(64px,9vw,120px);grid-template-areas:"sl sr mr";gap:8px;padding:0 12px 12px;min-height:0}
-#cR{grid-area:mr}#sL{grid-area:sl}#sR{grid-area:sr}
+.board{display:grid;grid-template-columns:clamp(64px,9vw,120px) 1fr 1fr clamp(64px,9vw,120px);grid-template-areas:". sl sr mr";gap:8px 0;padding:0 12px 12px;min-height:0}
+#cR{grid-area:mr;margin-left:8px}#sL{grid-area:sl;margin-left:8px}#sR{grid-area:sr}
 .ctrl{display:grid;grid-template-rows:1fr auto 1fr;gap:10px;min-height:0}
 .ctrl .minus{grid-row:2}
 .sbtn{grid-row:2;height:clamp(80px,calc(32*var(--vh,1vh)),200px);border:1px solid #4a3418;border-radius:16px;background:#1d1408;color:var(--ball);font-weight:700;font-size:clamp(15px,calc(3.6*var(--vh,1vh)),20px);line-height:1.25}
 .sbtn:active{background:#3a260c}
+.sbtn.fx{animation:sfx .3s ease-out}
+@keyframes sfx{0%{background:var(--ball);color:#000}}
 .minus{height:clamp(80px,calc(32*var(--vh,1vh)),200px);border:1px solid #333;border-radius:16px;background:var(--btn);font:700 clamp(26px,calc(5*var(--vh,1vh)),38px)/1 "Barlow Condensed",sans-serif;color:var(--dim)}
 .minus:active{background:#2b2b2b}
 .side{position:relative;min-height:0;overflow:hidden;border-radius:16px;cursor:pointer;transition:background .15s}
@@ -60,7 +62,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pt .head{top:46px}
 .pt .sbox{padding-top:130px}
 .pt .flip{--H:min(92cqh,140cqw);width:100%;font-size:min(calc(var(--H)*.8),104cqw)}
-.side.l::after{content:"";position:absolute;right:-5px;top:8%;bottom:8%;width:2px;background:#444}
+.side.l::after{content:"";position:absolute;right:-1px;top:8%;bottom:8%;width:2px;background:#444}
 .side.l{overflow:visible}
 .side{overflow:visible}
 .head{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;z-index:2}
@@ -73,7 +75,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .srv i{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe0c2,var(--ball) 55%,#c75c00);display:grid;place-items:center;font:700 20px/1 "Barlow Condensed";font-style:normal;color:#4a1e00;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,138,31,.7)}50%{box-shadow:0 0 0 10px rgba(255,138,31,0)}}
 .side{touch-action:none}
-.flip{--H:min(100cqh,110cqw,460px);position:relative;width:calc(var(--H)*.9);height:var(--H);perspective:calc(var(--H)*3.2);perspective-origin:50% 0;font:700 calc(var(--H)*.8)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.flip{--H:min(100cqh,95cqw,460px);position:relative;width:calc(var(--H)*1.05);height:var(--H);perspective:calc(var(--H)*3.2);perspective-origin:50% 0;font:700 calc(var(--H)*.8)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .flip .card{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
 .flip .fr,.flip .bk{position:absolute;inset:0;border-radius:calc(var(--H)*.05);backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #2c2c2c}
 .flip .fr{display:grid;place-items:center;background:linear-gradient(#202020,#151515)}
@@ -122,6 +124,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .pt #info{flex-basis:100%;text-align:center}
 .pt .top .ib{flex:1 1 0;padding:0 3px;font-size:13px;white-space:normal;line-height:1.15;word-break:keep-all}
 .pt .board{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"sl sr" "mr mr";gap:10px}
+.pt #sL,.pt #cR{margin-left:0}.pt .side.l::after{right:-6px}
 .pt .minus{height:64px}
 .pt .ctrl{display:flex;gap:8px}.pt .ctrl>*{flex:1}
 .pt .sbtn{height:64px;align-self:auto}
@@ -446,7 +449,10 @@ $('reset').addEventListener('click',()=>{
 $('endUndo').addEventListener('click',undo);
 $('endNext').addEventListener('click',nextGame);
 $('swap').addEventListener('click',()=>{S.swapped=!S.swapped;render()});
-$('srvBtn').addEventListener('click',()=>{if(S.done)return;snap();S.first=1-S.first;S.matchFirst=(S.first+S.games[0]+S.games[1])%2;render()});
+$('srvBtn').addEventListener('click',()=>{
+  const b=$('srvBtn');b.classList.remove('fx');void b.offsetWidth;b.classList.add('fx');
+  if(S.done)return;snap();S.first=1-S.first;S.matchFirst=(S.first+S.games[0]+S.games[1])%2;flash=null;render();
+});
 $('setBtn').addEventListener('click',()=>{setSeg('tg',S.target);setSeg('bo',S.bestOf);$('as').checked=S.autoSwap;renderRoster();$('setOv').classList.add('show')});
 $('addName').addEventListener('click',addName);
 $('newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addName()}});
