@@ -53,7 +53,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .minus:active{background:#2b2b2b}
 .side{position:relative;min-height:0;overflow:hidden;border-radius:16px;cursor:pointer;transition:background .15s}
 .side.hit{background:#1c1c1c;transition:none}
-.side.serving{box-shadow:inset 0 0 0 4px var(--ball);background:radial-gradient(ellipse at 50% 0,rgba(255,138,31,.29),transparent 70%)}
+.side.serving{box-shadow:inset 0 0 0 8px var(--ball);background:radial-gradient(ellipse at 50% 0,rgba(255,138,31,.29),transparent 70%)}
 .side.serving.hit{background:#1c1c1c}
 .sv{position:absolute;top:12px;right:14px;z-index:3;display:flex;align-items:center;gap:7px;background:var(--ball);color:#000;font-weight:700;font-size:15px;line-height:1;padding:7px 11px;border-radius:999px;pointer-events:none}
 .sv b{display:flex;gap:4px}
@@ -325,6 +325,7 @@ function addName(){
    pr(0~1)은 카드 아래 끝의 세로 위치가 손가락을 따라가도록 cos로 변환 */
 /* 휘어지는 카드: 가로띠 N장을 경첩처럼 이어 붙여 곡선으로 넘김. 끝단은 살짝 뒤처졌다가 마지막에 닫히듯 내려앉음 */
 const NS=12,BEND=55;
+const A0=110,Q0=(1-Math.cos(A0*Math.PI/180))/2;   // +1 카드는 180°(완전히 위)가 아니라 110°에서 출발 → 너무 위에서 내려오지 않게
 function bent(v){
   let inner='';
   for(let i=NS-1;i>=0;i--)inner=`<div class="sp${i===0?' a':''}${i===NS-1?' z':''}" style="--i:${i}"><div class="sf"><div class="sc">${num(v)}</div></div><div class="sb"></div>${inner}</div>`;
@@ -337,12 +338,12 @@ function setupFlip(el,dir){
   if(dir<0)cur.querySelector('.fr').innerHTML=num(nv);
   f.appendChild(mv);
   const H=f.offsetHeight||200;
-  const st={f,cur,mv,sps:[...mv.querySelectorAll('.sp')],dir,p,v,pr:0,H,D:2*H};
+  const st={f,cur,mv,sps:[...mv.querySelectorAll('.sp')],dir,p,v,pr:0,H,D:dir>0?2*H*Q0:2*H};
   setP(st,0);return st;
 }
 function setP(st,pr){
   st.pr=pr;
-  const q=st.dir>0?1-pr:pr;                       // 0=앞에 매달림, 1=위로 넘어감
+  const q=st.dir>0?(1-pr)*Q0:pr;                  // 0=앞에 매달림, 1=위로 넘어감
   const a=Math.acos(1-2*q)*180/Math.PI;
   const s=1,N=st.sps.length,b=BEND*Math.sin(a*Math.PI/180);
   let prev=0;
@@ -374,6 +375,7 @@ function tapFlip(el,dir){
   run(el.id,st,1,dir>0?340:300,dir>0?ease.inq:ease.out,()=>commit(st));
 }
 let drag=null;
+const PR0=.4;   // 0=카드가 경첩 뒤 맨 위, .5=경첩 높이(정면에서 선), 1=다 내려옴
 // 회전 모드(시계 방향 90°)에서는 화면의 왼쪽이 점수판의 '아래' 방향
 const ay=e=>S.rot?-e.clientX:e.clientY;
 [$('sL'),$('sR')].forEach(el=>{
@@ -395,8 +397,10 @@ const ay=e=>S.rot?-e.clientX:e.clientY;
       if(drag.st&&drag.st.f.isConnected)teardown(drag.st);
       drag.st=setupFlip(el,dir);
       drag.st.limit=canFlip(+el.dataset.p,dir)?1:.12;
+      // +1 스와이프: 카드가 너무 위(뒤쪽 끝)에서 시작하지 않도록 경첩 바로 위에서 출발
+      drag.st.pr0=dir>0&&drag.st.limit===1?PR0:0;
     }
-    setP(drag.st,Math.min(Math.abs(dy)/drag.st.D,drag.st.limit));
+    setP(drag.st,Math.min(drag.st.pr0+Math.abs(dy)/drag.st.D,drag.st.limit));
   });
   const up=e=>{
     if(!drag||drag.el!==el)return;
@@ -409,7 +413,7 @@ const ay=e=>S.rot?-e.clientX:e.clientY;
     const st=d.st;if(!st||!st.f.isConnected)return;
     const h=d.hist,a=h[0],b=h[h.length-1];
     const vd=((b[1]-a[1])/Math.max(16,b[0]-a[0]))*st.dir;
-    if(st.limit===1&&(st.pr>.3||vd>.3)){
+    if(st.limit===1&&((st.pr-st.pr0)/(1-st.pr0)>.3||vd>.3)){
       // 남은 거리를 손가락 속도 그대로 이어서 이동 (ease-out 시작 기울기 3 → ×3)
       const rem=(1-st.pr)*st.D;
       run(el.id,st,1,Math.max(60,Math.min(320,3*rem/Math.max(vd,.6))),ease.out,()=>commit(st));
